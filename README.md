@@ -1,6 +1,6 @@
 # scMGFGRN
 
-Multi-model biological and sequence information fusion for gene regulatory network inference from single-cell transcriptomics
+Multi-modal biological and sequence information fusion for gene regulatory network inference from single-cell transcriptomics
 ## Overview
 
 scMGFGRN is a deep learning framework for reconstructing Gene Regulatory Networks (GRNs) from single-cell RNA sequencing (scRNA-seq) data and multi-soure biological knowledge fusion.
