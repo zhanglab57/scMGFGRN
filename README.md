@@ -76,33 +76,6 @@ We have provided the full dataset on the STRING ground truth network, you can ru
 python main.py
 ```
 
-### Output
-
-The model generates:
-
-* TF-gene interaction scores
-* Predicted GRNs
-* Cell-type-specific GRNs
-* Evaluation metrics (AUROC, AUPRC)
-
----
-
-## Results
-
-scMGFGRN consistently outperforms existing GRN inference methods, including:
-
-* GENIE3
-* GRNBoost2
-* SCENIC
-* DeepSEM
-* DeepRIG
-* GENELink
-* scMGATGRN
-
-Across multiple benchmark datasets, scMGFGRN achieves superior AUROC and AUPRC scores while maintaining robustness under highly sparse single-cell conditions.
-
----
-
 Project Homepage:
 
 https://github.com/zhanglab57/scMGFGRN
