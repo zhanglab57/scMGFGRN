@@ -75,18 +75,6 @@ We have provided the full dataset on the STRING ground truth network, you can ru
 ```bash
 python main.py
 ```
-### To apply scMGFGRN to other datasets or your own data, you can reset the training data path to different scRNA-seq ,biological priors and ground truth network by replace the dataset name mESC to another one, for example hESC, mDC.
-```
-#multi-source data
-expression=pd.read_csv('./dataset/scRNA-Seq/STRING_Dataset/mESC/TFs+500/ExpressionData.csv')
-pesudo_time = pd.read_csv('./dataset/Pseudotime/PseudoTime_mESC.csv')
-GO_embedding = np.load("/home/featurize/work/2026/GO/GO_GAT_pair_embeddings.npy")
-sequence_embedding = pd.read_csv('/home/featurize/work/2026/sequence/gene_embeddings.csv')
-    
-#ground truth network
-network_TF_target = pd.read_csv('./dataset/scRNA-Seq/STRING Dataset/mESC/TFs+500/AllPair.csv')
-```
-   
 
 ### Output
 
