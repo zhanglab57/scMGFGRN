@@ -81,10 +81,3 @@ Project Homepage:
 https://github.com/zhanglab57/scMGFGRN
 
 ---
-
-## License
-
-MIT License
-
-```
-```
