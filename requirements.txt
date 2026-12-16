@@ -1,0 +1,13 @@
+h5py==3.11.0
+matplotlib==3.9.0
+networkx==3.3
+numpy==1.26.4
+pandas==2.2.2
+scikit-learn==1.9.1
+scipy==1.17.1
+torch==2.2.2+cu121
+torch-geometric==2.8.1
+torchaudio==2.2.2+cu121
+torchmetrics==1.9.0
+torchvision==0.17.2+cu121
+
