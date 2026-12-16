@@ -67,51 +67,6 @@ torchvision
 #You can download them using the following command
 pip install -r requirements.txt
 ```
-
-## Directory Structure
-
-```text
-scMGFGRN/
-│
-├── dataset/
-│   ├── scRNA-seq/
-│   ├── GO hierarchical and annotation/
-│   ├── gene sequence/
-│   └── pseudotime/
-│
-├── GatedAttention.py/
-│   ├── GLU
-│   ├── Gated multi-head attention
-│   └── ERetNet
-│ 
-├── go_embedding.py/      #go DAG constrcution and graph enhancement
-│   ├── GAT             
-│ 
-├── SequenceEncoder.py/
-│   ├── DNABERT-2
-│ 
-├── main.py/
-│   ├── DAE
-│   ├── Bi-GRU
-│   └── scMGF_GRNS
-│
-├── preproceessing.ipynb   # To generate go adjacent matrices
-├── sample.py              # To generate negative samples
-├── requirements.txt       
-└── README.md
-```
-
-### Data preprocessing before training and testing
-The DNA sequence need to be processed by SequenceEncoder.py and saved to be gene_embeddings.csv file
-```
-python SequenceEncoder.py 
-```
-
-The GO hierarchy need to be processed by GOembedding.py and saved to be GO_GAT_pair_embeddings.npy file, we provided a tutorial on how to prepare the GO graph data and the detailed GO GAT model on GO_embedding_tutorial/GOGRN.ipynb
-```
-python GOembedding.py 
-```
-
 We have provided the full dataset on the STRING ground truth network, you can run the code without any preprocessing. For Non-specific  ChIP-seq、Cell-type-specific ChIP-seq、LOF/GOF, The go hierarchy and adjacency matrices for the three Gene Ontology (GO) categories (GO:BP, GO:MF, and GO:CC) are omitted from this repository due to their large size. Users can regenerate these matrices using the provided preprocessing.ipynb notebook.
 
 
