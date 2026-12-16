@@ -86,10 +86,11 @@ def prepare():
     #load the multi-source data
     expression=pd.read_csv('./dataset/scRNA-Seq/STRING_Dataset/mESC/TFs+500/ExpressionData.csv')
     pesudo_time = pd.read_csv('./dataset/Pseudotime/PseudoTime_mESC.csv')
-    GO_embedding = np.load("./dataset/GO-hierarchy/GO_GAT_pair_embeddings.npy")
-    sequence_embedding = pd.read_csv('./dataset/Sequence/gene_embeddings.csv')
+    GO_embedding = np.load("/home/featurize/work/2026/GO/GO_GAT_pair_embeddings.npy")
+    sequence_embedding = pd.read_csv('/home/featurize/work/2026/sequence/gene_embeddings.csv')
     sequence_embedding.set_index('gene', inplace=True)
     sequence_embedding.index = sequence_embedding.index.astype(str).str.upper()
+    
     
     # expression sorted by pesudo_time
     sort_idx = np.argsort(pesudo_time["PseudoTime"].values)
@@ -113,6 +114,7 @@ def prepare():
         ex_tf, ex_gene = list(sim_mat[tf]), list(sim_mat[gene])
         GO_tf_gene = GO_embedding[i]
         sequence_gene = sequence_embedding.loc[gene].values
+        
         
         ex=np.hstack((ex_tf,ex_gene))
         all_f=np.hstack((ex,GO_tf_gene,sequence_gene))
@@ -158,6 +160,43 @@ def add_mask_noise(x, noise_ratio=0.2):
     corrupted_x = x * mask.float()
     return corrupted_x
 
+class GatedLinearunit(nn.Module):
+    def __init__(self, emb_dims, lth=None, lora=0):
+        super().__init__()
+        beta = 1.0 if lth is None else (lth * 8) ** -0.25
+        self.u_proj = nn.Linear(emb_dims, emb_dims, bias=False)
+        self.v_proj = nn.Linear(emb_dims, emb_dims, bias=False)
+        self.o_proj = nn.Linear(emb_dims, emb_dims, bias=False)
+        self.norm = SRMSNorm(emb_dims)
+        self.lora = lora
+        nn.init.xavier_normal_(self.u_proj.weight, gain=beta)
+        nn.init.xavier_normal_(self.v_proj.weight, gain=beta)
+        nn.init.xavier_normal_(self.o_proj.weight, gain=beta)
+        if self.lora > 0:
+            self.lora_u = LoraBlock(emb_dims, emb_dims, lora)
+            self.lora_v = LoraBlock(emb_dims, emb_dims, lora)
+            self.lora_o = LoraBlock(emb_dims, emb_dims, lora)
+
+    def forward(self, x):
+        B,  D = x.shape
+        #x_flat = x.view(-1, D)
+        x_flat = x
+        u = self.u_proj(x_flat)
+        v = self.v_proj(x_flat)
+
+        if self.lora > 0:
+            u += self.lora_u(x_flat)
+            v += self.lora_v(x_flat)
+
+        out = u * v
+        out = self.o_proj(out)
+
+        if self.lora > 0:
+            out += self.lora_o(out)
+
+        # out = self.norm(out)
+        return out.view(B, D)
+
 
 class DAE(torch.nn.Module):  # Joining together
     def __init__(self, vector_size):
@@ -172,7 +211,7 @@ class DAE(torch.nn.Module):  # Joining together
         self.l2 = torch.nn.Linear((self.vector_size + len_after_AE) // 2, len_after_AE)
 
 
-        self.glu = GatedLinearUnit(len_after_AE)  # GLU after l3
+        self.glu = GatedLinearunit(len_after_AE)  # GLU after l3
         self.bn_glu = torch.nn.BatchNorm1d(len_after_AE)
 
 
@@ -193,6 +232,7 @@ class DAE(torch.nn.Module):  # Joining together
 
         X = self.att2(X)
         X = self.l2(X)   #812
+
 
         X = self.glu(X)   #812                       # GLU after l3
         X = self.dr(self.bn_glu(self.ac(X)))             #3142
@@ -323,91 +363,7 @@ class LoraBlock(nn.Module):
         return self.B.weight @ self.A.weight
 
 
-class MHRetention(nn.Module):
-    def __init__(self, emb_dims, num_heads, lth=None, lora=0):
-        super().__init__()
-        self.emb_dims = emb_dims
-        self.num_heads = num_heads
-        self.head_dim = emb_dims // num_heads
-        self.scale = math.sqrt(self.head_dim)
-        self.lora = lora
-        beta = 1.0 if lth is None else (lth * 8) ** -0.25
 
-        self.q_proj = nn.Linear(emb_dims, emb_dims, bias=False)
-        self.k_proj = nn.Linear(emb_dims, emb_dims, bias=False)
-        self.v_proj = nn.Linear(emb_dims, emb_dims, bias=False)
-        self.u_proj = nn.Linear(emb_dims, emb_dims, bias=False)
-        self.o_proj = nn.Linear(emb_dims, emb_dims, bias=False)
-        nn.init.xavier_normal_(self.q_proj.weight, gain=1.0)
-        nn.init.xavier_normal_(self.k_proj.weight, gain=1.0)
-        nn.init.xavier_normal_(self.v_proj.weight, gain=beta)
-        nn.init.xavier_normal_(self.u_proj.weight, gain=beta)
-        nn.init.xavier_normal_(self.o_proj.weight, gain=beta)
-
-        self.kernelQ = Kernel()
-        self.kernelK = Kernel()
-        self.kernelV = nn.Identity()
-        self.kernelU = SiLU()
-
-        self.pre_norm = SRMSNorm(emb_dims)
-        self.inner_norm = SRMSNorm(self.head_dim)
-
-        if self.lora > 0:
-            self.lora_q = LoraBlock(emb_dims, emb_dims, lora)
-            self.lora_k = LoraBlock(emb_dims, emb_dims, lora)
-            self.lora_v = LoraBlock(emb_dims, emb_dims, lora)
-            self.lora_u = LoraBlock(emb_dims, emb_dims, lora)
-            self.lora_o = LoraBlock(emb_dims, emb_dims, lora)
-
-    def forward(self, x, y=None, v_pos=None, attn_mask=None, seq_mask=None):
-        if y is None:
-            y = x
-        B, L1, D = x.shape
-        L2 = y.shape[1]
-
-        q = self.q_proj(x)
-        k = self.k_proj(y)
-        v = self.v_proj(y)
-        u = self.u_proj(x)
-
-        if self.lora > 0:
-            q += self.lora_q(x)
-            k += self.lora_k(y)
-            v += self.lora_v(y)
-            u += self.lora_u(x)
-
-        def reshape(t):
-            return t.view(B, -1, self.num_heads, self.head_dim).transpose(1, 2)
-
-        Q = reshape(q)
-        K = reshape(k)
-        V = reshape(v)
-        U = reshape(u)
-
-        Q = self.kernelQ(Q) / self.scale
-        K = self.kernelK(K) / self.scale
-        V = self.kernelV(V)
-        U = self.kernelU(U)
-
-        if seq_mask is not None:
-            Q = Q * seq_mask
-        if attn_mask is not None:
-            K = K * attn_mask
-        if v_pos is not None:
-            V = V * v_pos
-
-        score = torch.matmul(Q, K.transpose(-1, -2))          # (B, H, L1, L2)
-        self.attn_scores = score.detach()
-
-        KV = torch.matmul(K.transpose(-1, -2), V)
-        O = torch.matmul(Q, KV)
-        O = self.inner_norm(O) * U
-
-        O = O.transpose(1, 2).contiguous().view(B, L1, D)
-        O = self.o_proj(O)
-        if self.lora > 0:
-            O += self.lora_o(O)
-        return O,score
 
 
 class GatedLinearUnit(nn.Module):
@@ -445,6 +401,106 @@ class GatedLinearUnit(nn.Module):
 
         # out = self.norm(out)
         return out.view(B, L, D)
+
+
+class MHRetention(nn.Module):
+    def __init__(self, emb_dims, num_heads, lth=None, lora=0):
+        super().__init__()
+
+        self.emb_dims = emb_dims
+        self.num_heads = num_heads
+        self.head_dim = math.ceil(emb_dims / num_heads)
+        self.inner_dim = self.num_heads * self.head_dim
+        self.scale = math.sqrt(self.head_dim)
+        self.lora = lora
+
+        beta = 1.0 if lth is None else (lth * 8) ** -0.25
+
+        self.q_proj = nn.Linear(emb_dims, self.inner_dim, bias=False)
+        self.k_proj = nn.Linear(emb_dims, self.inner_dim, bias=False)
+        self.v_proj = nn.Linear(emb_dims, self.inner_dim, bias=False)
+        self.u_proj = nn.Linear(emb_dims, self.inner_dim, bias=False)
+        self.o_proj = nn.Linear(self.inner_dim, emb_dims, bias=False)
+
+        nn.init.xavier_normal_(self.q_proj.weight, gain=1.0)
+        nn.init.xavier_normal_(self.k_proj.weight, gain=1.0)
+        nn.init.xavier_normal_(self.v_proj.weight, gain=beta)
+        nn.init.xavier_normal_(self.u_proj.weight, gain=beta)
+        nn.init.xavier_normal_(self.o_proj.weight, gain=beta)
+
+        self.kernelQ = Kernel()
+        self.kernelK = Kernel()
+        self.kernelV = nn.Identity()
+        self.kernelU = SiLU()
+
+        self.pre_norm = SRMSNorm(emb_dims)
+        self.inner_norm = SRMSNorm(self.head_dim)
+
+        if self.lora > 0:
+            self.lora_q = LoraBlock(emb_dims, self.inner_dim, lora)
+            self.lora_k = LoraBlock(emb_dims, self.inner_dim, lora)
+            self.lora_v = LoraBlock(emb_dims, self.inner_dim, lora)
+            self.lora_u = LoraBlock(emb_dims, self.inner_dim, lora)
+            self.lora_o = LoraBlock(emb_dims, emb_dims, lora)
+
+    def forward(self, x, y=None, v_pos=None, attn_mask=None, seq_mask=None):
+        if y is None:
+            y = x
+
+        B, L1, D = x.shape
+
+        q = self.q_proj(x)
+        k = self.k_proj(y)
+        v = self.v_proj(y)
+        u = self.u_proj(x)
+
+        if self.lora > 0:
+            q += self.lora_q(x)
+            k += self.lora_k(y)
+            v += self.lora_v(y)
+            u += self.lora_u(x)
+
+        def reshape(t):
+            return t.reshape(
+                t.shape[0], t.shape[1],
+                self.num_heads, self.head_dim
+            ).transpose(1, 2)
+
+        Q = reshape(q)
+        K = reshape(k)
+        V = reshape(v)
+        U = reshape(u)
+
+        Q = self.kernelQ(Q) / self.scale
+        K = self.kernelK(K) / self.scale
+        V = self.kernelV(V)
+        U = self.kernelU(U)
+
+        if seq_mask is not None:
+            Q = Q * seq_mask
+        if attn_mask is not None:
+            K = K * attn_mask
+        if v_pos is not None:
+            V = V * v_pos
+
+        score = torch.matmul(Q, K.transpose(-1, -2))
+        self.attn_scores = score.detach()
+
+        KV = torch.matmul(K.transpose(-1, -2), V)
+        O = torch.matmul(Q, KV)
+        O = self.inner_norm(O) * U
+
+        O = O.transpose(1, 2).contiguous().reshape(
+            B, L1, self.inner_dim
+        )
+
+        O = self.o_proj(O)
+
+        if self.lora > 0:
+            O += self.lora_o(O)
+
+        return O, score
+
 
 class RetentionLayer(nn.Module):
     def __init__(self, emb_dims, num_heads, lth=2, dropout=0.0, lora=0, recompute=False):
@@ -815,8 +871,8 @@ file_path="/home/zhongle/Data/"
 os.environ['CUDA_VISIBLE_DEVICES'] = '0'
 device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
 
-bert_n_heads=4
-bert_n_layers=2
+bert_n_heads=6
+bert_n_layers=4
 drop_out_rating=0.3
 batch_size=128
 len_after_AE= 812
@@ -864,4 +920,3 @@ def main():
 
 
 main()
-
