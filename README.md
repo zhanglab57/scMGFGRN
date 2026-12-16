@@ -66,11 +66,6 @@ torchvision
 
 #You can download them using the following command
 pip install -r requirements.txt
-
-#installation
-pip install torch torchvision
-pip install torch-geometric
-pip install numpy pandas scikit-learn
 ```
 
 ## Directory Structure
