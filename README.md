@@ -47,7 +47,7 @@ git clone https://github.com/zhanglab57/scMGFGRN.git
 
 cd scMGFGRN
 
-conda create -n scmgf python=3.10
+conda create -n scmgf python=3.11
 
 conda deactivate
 conda activate scmgf
