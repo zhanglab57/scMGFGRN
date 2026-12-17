@@ -73,7 +73,7 @@ We have provided the full dataset on the STRING ground truth network, you can ru
 ### Training and testing the scMGFGRN on seven benchmarking scRNAseq
 
 ```bash
-python main.py
+python main.py --Network STRING_Dataset --Dataset mESC --TFs TFs+500
 ```
 
 Project Homepage:
