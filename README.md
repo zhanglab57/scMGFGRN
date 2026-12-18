@@ -57,7 +57,7 @@ pytorchtools
 torch-geometric
 torchvision
 ```
-We have provided the full dataset on the STRING ground truth network, you can run the code without any preprocessing. For Non-specific  ChIP-seq、Cell-type-specific ChIP-seq、LOF/GOF, The go hierarchy and Gene annotation index file for the three Gene Ontology (GO) categories (GO:BP, GO:MF, and GO:CC) are omitted from this repository due to their large size. Users can regenerate these matrices using the provided preprocessing.ipynb notebook.
+We have provided the full dataset on the STRING ground truth network, you can run the code without any preprocessing. For Non-specific  ChIP-seq、Cell-type-specific ChIP-seq、LOF/GOF, The final input GO ID gene annotation mapping file mESC_BP_GO_mapped.csv for the three Gene Ontology (GO) categories (GO:BP, GO:MF, and GO:CC) are omitted from this repository due to their large size. Users can regenerate these matrices using the provided preprocessing.ipynb notebook.
 
 
 ### Training and testing the scMGFGRN on seven benchmarking scRNAseq
