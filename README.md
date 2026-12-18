@@ -57,7 +57,7 @@ pytorchtools
 torch-geometric
 torchvision
 ```
-The final input GO ID gene annotation mapping file mESC_BP_GO_mapped.csv for the three Gene Ontology (GO) categories (GO:BP, GO:MF, and GO:CC) are omitted from this repository due to their large size. Users can regenerate these matrices using the provided preprocessing.ipynb notebook,  mESC_BP_GO_mapped.csv and go.obo file are necessary input to the GO GAT for GO hierarchical feature extraction. Besides, we provide the tutorial for detailed GO graph data preparation, GAT module training and testing codes using only GO hierarchy feature for GRN prediction, which are archived on GO_GRN_tutorial fold. 
+The final input GO ID gene annotation mapping file mESC_BP_GO_mapped.csv for the three Gene Ontology (GO) categories (GO:BP, GO:MF, and GO:CC) are omitted from this repository due to their large size. Users can regenerate these matrices using the provided preprocessing.ipynb notebook,  mESC_BP_GO_mapped.csv and go.obo file are necessary input to the GO GAT for GO hierarchical feature extraction. Besides, we provide the tutorial for detailed GO graph data preparation, GAT module training and testing codes using only GO hierarchy feature for GRN prediction, which are archived in GO_GRN_tutorial fold. 
 
 
 ### Training and testing the scMGFGRN on seven benchmarking scRNAseq
