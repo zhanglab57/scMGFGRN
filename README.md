@@ -46,15 +46,16 @@ Ground-truth networks include:
 git clone https://github.com/zhanglab57/scMGFGRN.git
 
 #Make sure those packages are installed before reproducing the code
+torch
+torch-geometric
 numpy
 scipy
-torch
+pandas
 pytorch-lightning
 scikit-learn
-pandas
 tensorboardX
 pytorchtools
-torch-geometric
+
 torchvision
 ```
 The final input gene annotation mapping file mESC_BP_GO_mapped.csv and corresponding file for the three Gene Ontology (GO) categories (GO:BP, GO:MF, and GO:CC)  to train and test the GO GAT moudule are omitted from this repository due to their large size. Users can regenerate these file using the provided GO_graph_preprocessing.ipynb notebook,  mESC_BP_GO_mapped.csv and go.obo file are necessary input to the GO GAT for GO hierarchical feature extraction. Besides, we provide the tutorial for detailed GO graph data preparation, GAT module training and testing codes using only GO hierarchy feature for GRN prediction, which are archived in GO_GRN_tutorial fold. 
