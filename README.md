@@ -63,7 +63,7 @@ The final input gene annotation mapping file mESC_BP_GO_mapped.csv and correspon
 ### Training and testing the scMGFGRN on seven benchmarking scRNAseq
 
 ```bash
-python main.py --Network STRING_Dataset --scData mESC --TFs TFs+500
+python main.py --Network 'STRING Dataset' --scData mESC --TFs TFs+500
 ```
 
 Project Homepage:
