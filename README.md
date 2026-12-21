@@ -57,7 +57,7 @@ tensorboardX
 pytorchtools
 torchvision
 ```
-The final input gene annotation mapping file mESC_BP_GO_mapped.csv and corresponding file for the three Gene Ontology (GO) categories (GO:BP, GO:MF, and GO:CC)  to train and test the GO GAT moudule are omitted from this repository due to their large size. Users can regenerate these file using the provided GO_graph_preprocessing.ipynb notebook,  mESC_BP_GO_mapped.csv and go.obo file are necessary input to the GO GAT for GO hierarchical feature extraction. Besides, we provide the tutorial for detailed GO graph data preparation, GAT module training and testing codes using only GO hierarchy feature for GRN prediction, which are archived in GO_GRN_tutorial fold. 
+The final input gene annotation mapping file mESC_BP_GO_mapped.csv and corresponding file for the three Gene Ontology (GO) categories (GO:BP, GO:MF, and GO:CC)  to input the GO GAT moudule are omitted from this repository due to their large size. Users can regenerate these file using the provided GO_graph_preprocessing.ipynb notebook,  mESC_BP_GO_mapped.csv and go.obo file are necessary input to the GO GAT for GO hierarchical feature extraction. Besides, we provide the tutorial for detailed GO graph data preparation, GAT module training and testing codes using only GO hierarchy feature for GRN prediction, which are archived in GO_GRN_tutorial fold. 
 
 
 ### Training and testing the scMGFGRN on seven benchmarking scRNAseq
